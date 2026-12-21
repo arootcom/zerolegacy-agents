@@ -11,7 +11,7 @@ FROM debian:13-slim
 # ca-certificates — корневые сертификаты: без них git, curl и pip не проверяют HTTPS-серверы.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        git python3 ca-certificates \
+        git python3 ca-certificates procps\
     && rm -rf /var/lib/apt/lists/*
 # Репозиторий подключается сюда — команды агента начинаются в нем.
 WORKDIR /workspace
