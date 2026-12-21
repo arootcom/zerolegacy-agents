@@ -80,15 +80,16 @@
 <text x="652" y="414" font-size="12" fill="#1f2328" text-anchor="start">ставит сама ADE при подключении;</text>
 <text x="652" y="432" font-size="12" fill="#1f2328" text-anchor="start">у ZCode — ключи API и вход в аккаунт:</text>
 <text x="652" y="450" font-size="11.5" fill="#87460d" text-anchor="start">агент работает там же и может их прочитать</text>
-<rect x="636" y="486" width="150" height="104" rx="9" fill="#d8eef4" stroke="#1d93a8" stroke-width="1.25"/>
+<rect x="636" y="486" width="174" height="104" rx="9" fill="#d8eef4" stroke="#1d93a8" stroke-width="1.25"/>
 <text x="652" y="510" font-size="13" fill="#1f2328" text-anchor="start"><tspan font-weight="bold">Инструменты</tspan></text>
-<text x="652" y="532" font-size="11.5" fill="#34507a" text-anchor="start"><tspan font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace">git · python3</tspan></text>
-<text x="652" y="552" font-size="11.5" fill="#59636e" text-anchor="start">в образе из</text>
-<text x="652" y="570" font-size="11.5" fill="#34507a" text-anchor="start"><tspan font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace">Dockerfile</tspan></text>
-<rect x="802" y="486" width="150" height="104" rx="9" fill="#d8f1e0" stroke="#379e5a" stroke-width="1.25"/>
-<text x="818" y="510" font-size="13" fill="#1f2328" text-anchor="start"><tspan font-weight="bold">Сеть</tspan></text>
-<text x="818" y="532" font-size="11.5" fill="#59636e" text-anchor="start">запросы к модели,</text>
-<text x="818" y="550" font-size="11.5" fill="#59636e" text-anchor="start">интернет</text>
-<text x="818" y="568" font-size="11.5" fill="#59636e" text-anchor="start">и локальная сеть</text>
+<text x="652" y="529" font-size="11.5" fill="#34507a" text-anchor="start"><tspan font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace">git · python3</tspan></text>
+<text x="652" y="545" font-size="11.5" fill="#34507a" text-anchor="start"><tspan font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace">procps · curl · pip</tspan></text>
+<text x="652" y="561" font-size="11.5" fill="#59636e" text-anchor="start"><tspan font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace" fill="#34507a">rsvg-convert</tspan> и шрифты</text>
+<text x="652" y="577" font-size="11.5" fill="#59636e" text-anchor="start">в образе из <tspan font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace" fill="#34507a">Dockerfile</tspan></text>
+<rect x="826" y="486" width="126" height="104" rx="9" fill="#d8f1e0" stroke="#379e5a" stroke-width="1.25"/>
+<text x="840" y="510" font-size="13" fill="#1f2328" text-anchor="start"><tspan font-weight="bold">Сеть</tspan></text>
+<text x="840" y="532" font-size="11.5" fill="#59636e" text-anchor="start">запросы к модели,</text>
+<text x="840" y="550" font-size="11.5" fill="#59636e" text-anchor="start">интернет</text>
+<text x="840" y="568" font-size="11.5" fill="#59636e" text-anchor="start">и локальная сеть</text>
 <text x="48" y="638" font-size="11.5" fill="#59636e" text-anchor="start">Граница — контейнер, не виртуальная машина. Что песочница ограничивает, а что нет, — в <tspan font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace" font-size="11" fill="#34507a">sandbox.md</tspan>, раздел «Границы безопасности».</text>
 </svg>

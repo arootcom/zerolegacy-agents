@@ -8,6 +8,7 @@
 
 ### В репозитории протокола, в проекты не попадает
 - Песочница — разработка протокола в контейнере Docker, где ADE исполняет команды агента: образ `Dockerfile`, запуск файлом Compose `zerolegacy-core-dev.yaml`, инструкция `sandbox.md` с границами безопасности и подключением ZCode, схема в README. Песочница допустима, но не обязательна. [ADR-0011](docs/adr/0011-development-sandbox.md), задача [0003](docs/tasks/0003-development-sandbox.md).
+- В образ песочницы добавлены `curl` и `pip` и инструменты для схем: рендер `rsvg-convert`, шрифты Liberation с кириллицей и поиск шрифтов `fontconfig`. Схему SVG можно отрендерить в песочнице и проверить рисунок и текст на нем, команда — в [sandbox.md](sandbox.md). Python-пакет ставится в домашний каталог агента с флагом `--break-system-packages`, команда — там же. Задача [0004](docs/tasks/0004-sandbox-rendering-tools.md).
 
 ### Проектам
 Обновиться одной командой: `git submodule update --remote external/zerolegacy-core`. Менять в проекте ничего не нужно.
