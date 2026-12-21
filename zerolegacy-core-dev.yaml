@@ -1,0 +1,34 @@
+# Песочница: контейнер zerolegacy-core-dev, в котором ADE исполняет команды агента при разработке
+# протокола. Образ собирается из Dockerfile в корне, репозиторий подключается томом.
+# Файл нестандартного имени, поэтому он указывается явно:
+#   Запуск и пересборка:  docker compose -f zerolegacy-core-dev.yaml up -d --build
+#   Пауза и продолжение:  docker compose -f zerolegacy-core-dev.yaml stop   и   … start
+#   Удаление контейнера:  docker compose -f zerolegacy-core-dev.yaml down
+# Вместо -f можно задать переменную окружения COMPOSE_FILE=zerolegacy-core-dev.yaml.
+# Инструкция и границы безопасности — в sandbox.md.
+
+name: zerolegacy-core-dev
+
+services:
+  dev:
+    build: .
+    image: zerolegacy-core-dev
+    container_name: zerolegacy-core-dev
+    hostname: zerolegacy-core-dev
+    # Процесс №1 подчищает завершившиеся дочерние процессы: sleep из CMD образа этого не делает.
+    init: true
+    # Агент работает от пользователя компьютера — файлы, которые он меняет в репозитории,
+    # остаются вашими. UID и GID задаются при запуске (SANDBOX_UID, SANDBOX_GID), по умолчанию 1000.
+    user: "${SANDBOX_UID:-1000}:${SANDBOX_GID:-1000}"
+    environment:
+      # Домашний каталог агента: ADE ставит сюда свою службу. Для пользователя, которого нет
+      # в /etc/passwd, Docker считает домашним каталогом / — туда писать нельзя.
+      HOME: /tmp/sandbox-home
+    # Границы безопасности: без capabilities и без повышения привилегий внутри контейнера.
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      # Репозиторий — единственные файлы компьютера, доступные агенту; чтение и запись.
+      - .:/workspace
