@@ -5,6 +5,8 @@
 #   Пауза и продолжение:  docker compose -f zerolegacy-core-dev.yaml stop   и   … start
 #   Удаление контейнера:  docker compose -f zerolegacy-core-dev.yaml down
 # Вместо -f можно задать переменную окружения COMPOSE_FILE=zerolegacy-core-dev.yaml.
+# При запуске задаются SANDBOX_UID и SANDBOX_GID — пользователь компьютера —
+# и SANDBOX_GIT_NAME, SANDBOX_GIT_EMAIL — имя и почта для коммитов git.
 # Инструкция и границы безопасности — в sandbox.md.
 
 name: zerolegacy-core-dev
@@ -24,6 +26,13 @@ services:
       # Домашний каталог агента: ADE ставит сюда свою службу. Для пользователя, которого нет
       # в /etc/passwd, Docker считает домашним каталогом / — туда писать нельзя.
       HOME: /tmp/sandbox-home
+      # Имя и почта для коммитов git: файла ~/.gitconfig компьютера в контейнере нет, поэтому
+      # при запуске передаются только эти два значения (SANDBOX_GIT_NAME, SANDBOX_GIT_EMAIL).
+      # Без них git отказывает коммитить: «empty ident name (for <>) not allowed».
+      GIT_AUTHOR_NAME: "${SANDBOX_GIT_NAME:-}"
+      GIT_AUTHOR_EMAIL: "${SANDBOX_GIT_EMAIL:-}"
+      GIT_COMMITTER_NAME: "${SANDBOX_GIT_NAME:-}"
+      GIT_COMMITTER_EMAIL: "${SANDBOX_GIT_EMAIL:-}"
     # Границы безопасности: без capabilities и без повышения привилегий внутри контейнера.
     cap_drop:
       - ALL
