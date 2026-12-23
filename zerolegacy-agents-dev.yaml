@@ -1,22 +1,23 @@
-# Песочница: контейнер zerolegacy-core-dev, в котором ADE исполняет команды агента при разработке
-# протокола. Образ собирается из Dockerfile в корне, репозиторий подключается томом.
+# Песочница: контейнер zerolegacy-agents-dev, в котором ADE исполняет команды агента
+# при разработке Процессного фреймворка для управляемой ИИ-разработки. Образ собирается из Dockerfile
+# в корне, репозиторий подключается томом.
 # Файл нестандартного имени, поэтому он указывается явно:
-#   Запуск и пересборка:  docker compose -f zerolegacy-core-dev.yaml up -d --build
-#   Пауза и продолжение:  docker compose -f zerolegacy-core-dev.yaml stop   и   … start
-#   Удаление контейнера:  docker compose -f zerolegacy-core-dev.yaml down
-# Вместо -f можно задать переменную окружения COMPOSE_FILE=zerolegacy-core-dev.yaml.
+#   Запуск и пересборка:  docker compose -f zerolegacy-agents-dev.yaml up -d --build
+#   Пауза и продолжение:  docker compose -f zerolegacy-agents-dev.yaml stop   и   … start
+#   Удаление контейнера:  docker compose -f zerolegacy-agents-dev.yaml down
+# Вместо -f можно задать переменную окружения COMPOSE_FILE=zerolegacy-agents-dev.yaml.
 # При запуске задаются SANDBOX_UID и SANDBOX_GID — пользователь компьютера —
 # и SANDBOX_GIT_NAME, SANDBOX_GIT_EMAIL — имя и почта для коммитов git.
 # Инструкция и границы безопасности — в sandbox.md.
 
-name: zerolegacy-core-dev
+name: zerolegacy-agents-dev
 
 services:
   dev:
     build: .
-    image: zerolegacy-core-dev
-    container_name: zerolegacy-core-dev
-    hostname: zerolegacy-core-dev
+    image: zerolegacy-agents-dev
+    container_name: zerolegacy-agents-dev
+    hostname: zerolegacy-agents-dev
     # Процесс №1 подчищает завершившиеся дочерние процессы: sleep из CMD образа этого не делает.
     init: true
     # Агент работает от пользователя компьютера — файлы, которые он меняет в репозитории,

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Команда-проверка репозитория протокола.
+"""Команда-проверка репозитория Процессного фреймворка для управляемой ИИ-разработки.
 
-Сверяет файлы протокола друг с другом: ссылки во всех Markdown-файлах,
-пути docs/protocol/…, пути от корня репозитория вне протокола,
+Сверяет файлы фреймворка друг с другом: ссылки во всех Markdown-файлах,
+пути docs/framework/…, пути develop/ и framework/ от корня репозитория,
 файлы ролей и их обязательные разделы, шаблоны,
 имена и статусы в docs/adr/ и docs/tasks/.
 
@@ -20,15 +20,15 @@ ROOT = Path(__file__).resolve().parent.parent
 # называет путь к файлу роли и есть ли у роли проектная инструкция
 # docs/roles/<роль>/AGENTS.md, которую файл роли обязан упомянуть во вступлении.
 ROLE_SETS = (
-    ("protocol/AGENTS.md", "protocol/roles", "docs/protocol", True),
+    ("framework/AGENTS.md", "framework/roles", "docs/framework", True),
     ("develop/AGENTS.md", "develop/roles", "develop", False),
 )
 ROLE_SECTIONS = ("Вход и результат", "Порядок работы", "Границы")
 REQUIRED_TEMPLATES = (
-    "protocol/templates/adr/0000-template.md",
-    "protocol/templates/tasks/0000-template.md",
-    "protocol/templates/usecases/0000-template.md",
-    "protocol/templates/usecases/readme.md",
+    "framework/templates/adr/0000-template.md",
+    "framework/templates/tasks/0000-template.md",
+    "framework/templates/usecases/0000-template.md",
+    "framework/templates/usecases/readme.md",
     "develop/templates/tasks/0000-template.md",
 )
 # docs/<каталог>: допустимые первые слова строки «Статус»
@@ -38,9 +38,9 @@ DOC_STATUSES = {
 }
 
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
-PROTOCOL_PATH = re.compile(r"`([^`\s]*docs/protocol/[^`\s]*)`")
-ROOT_PATH = re.compile(r"`((?:develop|protocol)/[^`\s]*)`")
-# Где пути пишут от корня репозитория; внутри protocol/ — от docs/protocol/, в docs/ — пути проектов.
+FRAMEWORK_PATH = re.compile(r"`([^`\s]*docs/framework/[^`\s]*)`")
+ROOT_PATH = re.compile(r"`((?:develop|framework)/[^`\s]*)`")
+# Где пути пишут от корня репозитория; внутри framework/ — от docs/framework/, в docs/ — пути проектов.
 ROOT_PATH_FILES = ("README.md", "AGENTS.md", "CHANGELOG.md", "develop")
 PLACEHOLDER = re.compile(r"[<>*…]|\b[NX]{4}\b")
 DOC_NAME = re.compile(r"^(\d{4})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
@@ -61,7 +61,7 @@ def line_of(text, position):
 
 
 def markdown_files(root):
-    # Скрытые каталоги — не протокол: файлы среды и git
+    # Скрытые каталоги — не фреймворк: файлы среды и git
     return sorted(
         path for path in root.rglob("*.md")
         if not any(part.startswith(".") for part in path.relative_to(root).parts)
@@ -96,14 +96,14 @@ def check_links(root):
     return defects
 
 
-def check_protocol_paths(root):
+def check_framework_paths(root):
     defects = []
     for path in markdown_files(root):
         for number, line in prose(read(path)):
-            for ref in PROTOCOL_PATH.findall(line):
+            for ref in FRAMEWORK_PATH.findall(line):
                 if PLACEHOLDER.search(ref):
                     continue
-                if not (root / ref.replace("docs/protocol/", "protocol/", 1)).exists():
+                if not (root / ref.replace("docs/framework/", "framework/", 1)).exists():
                     defects.append(f"{show(root, path)}:{number}: пути нет: {ref}")
     return defects
 
@@ -183,7 +183,7 @@ def check_docs(root, kind):
 
 
 def check_repo(root):
-    defects = check_links(root) + check_protocol_paths(root) + check_root_paths(root)
+    defects = check_links(root) + check_framework_paths(root) + check_root_paths(root)
     for role_set in ROLE_SETS:
         defects += check_role_set(root, *role_set)
     defects += check_templates(root)
@@ -199,7 +199,7 @@ def main():
     if defects:
         print(f"Дефектов: {len(defects)}")
         return 1
-    print("OK: протокол согласован")
+    print("OK: фреймворк согласован")
     return 0
 
 

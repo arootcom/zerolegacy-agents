@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="664" viewBox="0 0 1000 664" role="img" aria-labelledby="t d" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
-<!-- Схема к разделу «Песочница» README. Держать в согласии с sandbox.md и zerolegacy-core-dev.yaml. -->
-<title id="t">Песочница: разработка протокола в контейнере</title>
-<desc id="d">На компьютере остаются пользователь, агентная среда разработки (ADE), файлы песочницы и репозиторий; остальное закрыто для агента. Docker Compose собирает образ из Dockerfile и запускает контейнер zerolegacy-core-dev. Внутри контейнера работают агент и субагенты под одним пользователем, репозиторий подключен томом на чтение и запись, ADE ставит в контейнер свою службу и конфигурацию, контейнеру нужна сеть. Граница — контейнер.</desc>
+<!-- Схема к разделу «Песочница» README. Держать в согласии с sandbox.md и zerolegacy-agents-dev.yaml. -->
+<title id="t">Песочница: разработка Процессного фреймворка для управляемой ИИ-разработки в контейнере</title>
+<desc id="d">На компьютере остаются пользователь, агентная среда разработки (ADE), файлы песочницы и репозиторий; остальное закрыто для агента. Docker Compose собирает образ из Dockerfile и запускает контейнер zerolegacy-agents-dev. Внутри контейнера работают агент и субагенты под одним пользователем, репозиторий подключен томом на чтение и запись, ADE ставит в контейнер свою службу и конфигурацию, контейнеру нужна сеть. Граница — контейнер.</desc>
 <rect width="1000" height="664" fill="#ffffff"/>
 <!-- Заголовок -->
-<text x="48" y="54" font-size="21" fill="#1f2328" text-anchor="start"><tspan font-weight="bold">Песочница: разработка протокола в контейнере</tspan></text>
+<text x="48" y="54" font-size="21" fill="#1f2328" text-anchor="start"><tspan font-weight="bold">Песочница: разработка фреймворка в контейнере</tspan></text>
 <text x="48" y="78" font-size="12.5" fill="#59636e" text-anchor="start">ADE исполняет команды агента внутри контейнера; агент меняет только файлы подключенного репозитория и содержимое контейнера.</text>
 <!-- Зона 1: компьютер -->
 <rect x="28" y="98" width="528" height="512" rx="14" fill="#f7f9fb" stroke="#e4e9ef" stroke-width="1"/>
@@ -30,12 +30,12 @@
 <text x="286" y="222" font-size="11.5" fill="#59636e" text-anchor="middle">доклад</text>
 <rect x="48" y="262" width="212" height="88" rx="9" fill="#eaeef2" stroke="#77808b" stroke-width="1.25"/>
 <text x="64" y="286" font-size="12.5" fill="#1f2328" text-anchor="start"><tspan font-weight="bold">Файлы песочницы</tspan></text>
-<text x="64" y="306" font-size="11.5" fill="#34507a" text-anchor="start"><tspan font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace">Dockerfile, .dockerignore,</tspan></text>
-<text x="64" y="324" font-size="11.5" fill="#34507a" text-anchor="start"><tspan font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace">zerolegacy-core-dev.yaml,</tspan></text>
-<text x="64" y="341" font-size="11.5" fill="#34507a" text-anchor="start"><tspan font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace">sandbox.md</tspan></text>
+<text x="64" y="306" font-size="11.04" fill="#34507a" text-anchor="start"><tspan font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace">Dockerfile, .dockerignore,</tspan></text>
+<text x="64" y="324" font-size="11.04" fill="#34507a" text-anchor="start"><tspan font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace">zerolegacy-agents-dev.yaml,</tspan></text>
+<text x="64" y="341" font-size="11.04" fill="#34507a" text-anchor="start"><tspan font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace">sandbox.md</tspan></text>
 <rect x="312" y="262" width="224" height="88" rx="9" fill="#eaeef2" stroke="#77808b" stroke-width="1.25"/>
-<text x="328" y="286" font-size="13" fill="#1f2328" text-anchor="start"><tspan font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="bold" fill="#34507a">zerolegacy-core</tspan><tspan dx="5" fill="#59636e">репозиторий</tspan></text>
-<text x="328" y="306" font-size="11.5" fill="#34507a" text-anchor="start"><tspan font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace">protocol/ develop/ docs/</tspan></text>
+<text x="328" y="286" font-size="12.5" fill="#1f2328" text-anchor="start"><tspan font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace" font-size="11.04" font-weight="bold" fill="#34507a">zerolegacy-agents</tspan><tspan dx="5" fill="#59636e">репозиторий</tspan></text>
+<text x="328" y="306" font-size="11.5" fill="#34507a" text-anchor="start"><tspan font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace">framework/ develop/ docs/</tspan></text>
 <text x="328" y="324" font-size="11.5" fill="#59636e" text-anchor="start">на компьютере · вместе с .git</text>
 <polygon points="636,306 628,302.32 628,309.68" fill="#8b949e"/>
 <line x1="536" y1="306" x2="628" y2="306" stroke="#8b949e" stroke-width="1.4" stroke-linecap="round"/>
@@ -50,7 +50,7 @@
 <line x1="593" y1="409" x2="579" y2="423" stroke="#c9372c" stroke-width="2.2" stroke-linecap="round"/>
 <rect x="48" y="486" width="488" height="104" rx="9" fill="#eaeef2" stroke="#77808b" stroke-width="1.25"/>
 <text x="64" y="509" font-size="14.5" fill="#1f2328" text-anchor="start"><tspan font-weight="bold">Docker Compose</tspan></text>
-<text x="64" y="528" font-size="11.5" fill="#34507a" text-anchor="start"><tspan font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace">docker compose -f zerolegacy-core-dev.yaml up -d</tspan></text>
+<text x="64" y="528" font-size="11.5" fill="#34507a" text-anchor="start"><tspan font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace">docker compose -f zerolegacy-agents-dev.yaml up -d</tspan></text>
 <text x="64" y="545" font-size="12" fill="#1f2328" text-anchor="start">собирает образ из <tspan font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace" font-size="11" fill="#34507a">Dockerfile</tspan> и запускает контейнер</text>
 <text x="64" y="562" font-size="12" fill="#59636e" text-anchor="start">от пользователя компьютера · домашний каталог · без capabilities</text>
 <text x="64" y="579" font-size="12" fill="#59636e" text-anchor="start">имя и почта git передаются при запуске</text>
@@ -59,11 +59,11 @@
 <text x="586" y="530" font-size="11.5" fill="#59636e" text-anchor="middle">образ</text>
 <!-- Зона 2: песочница — граница -->
 <rect x="616" y="98" width="356" height="512" rx="14" fill="#fdf6f3" stroke="#c9372c" stroke-width="2" stroke-dasharray="9 6"/>
-<text x="636" y="123" font-size="12" fill="#57606a" text-anchor="start" font-weight="bold" letter-spacing="0.6">ПЕСОЧНИЦА · КОНТЕЙНЕР</text>
-<text x="952" y="123" font-size="11.5" fill="#c9372c" text-anchor="end"><tspan font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace">zerolegacy-core-dev</tspan></text>
+<text x="636" y="123" font-size="12" fill="#57606a" text-anchor="start" font-weight="bold" letter-spacing="0.3">ПЕСОЧНИЦА · КОНТЕЙНЕР</text>
+<text x="952" y="123" font-size="11.5" fill="#c9372c" text-anchor="end"><tspan font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace" font-size="11.04">zerolegacy-agents-dev</tspan></text>
 <rect x="636" y="138" width="316" height="104" rx="9" fill="#d8e7f8" stroke="#2a6db5" stroke-width="1.75"/>
 <text x="652" y="164" font-size="14.5" fill="#1f2328" text-anchor="start"><tspan font-weight="bold" fill="#123d6b">Агент и субагенты</tspan></text>
-<text x="652" y="188" font-size="12.5" fill="#1f2328" text-anchor="start">Tech Lead · Проверяющий — роли протокола</text>
+<text x="652" y="188" font-size="12.5" fill="#1f2328" text-anchor="start">Tech Lead · Проверяющий — роли из develop/</text>
 <text x="652" y="206" font-size="12.5" fill="#1f2328" text-anchor="start">команды, чтение и запись файлов, git</text>
 <text x="652" y="223" font-size="12.5" fill="#59636e" text-anchor="start">все под одним пользователем контейнера</text>
 <polygon points="636,176 628,172.32 628,179.68" fill="#8b949e"/>
@@ -73,7 +73,7 @@
 <line x1="636" y1="204" x2="544" y2="204" stroke="#8b949e" stroke-width="1.4" stroke-linecap="round"/>
 <text x="586" y="222" font-size="11.5" fill="#59636e" text-anchor="middle">ответ</text>
 <rect x="636" y="262" width="316" height="88" rx="9" fill="#eaeef2" stroke="#77808b" stroke-width="1.25"/>
-<text x="652" y="286" font-size="13" fill="#1f2328" text-anchor="start"><tspan font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace" font-size="12.5" font-weight="bold" fill="#34507a">/workspace</tspan><tspan dx="5" fill="#59636e">репозиторий</tspan></text>
+<text x="652" y="286" font-size="12.5" fill="#1f2328" text-anchor="start"><tspan font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace" font-size="11.04" font-weight="bold" fill="#34507a">/workspace</tspan><tspan dx="5" fill="#59636e">репозиторий</tspan></text>
 <text x="652" y="306" font-size="11.5" fill="#59636e" text-anchor="start">том: чтение и запись, вместе с .git</text>
 <text x="652" y="324" font-size="11.5" fill="#59636e" text-anchor="start">единственные файлы компьютера для агента</text>
 <rect x="636" y="366" width="316" height="100" rx="9" fill="#fdebdb" stroke="#dd8a3e" stroke-width="1.25"/>

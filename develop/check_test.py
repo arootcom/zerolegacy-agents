@@ -43,31 +43,31 @@ class Links(unittest.TestCase):
             self.assertEqual(check.check_links(root), [])
 
 
-class ProtocolPaths(unittest.TestCase):
-    """Пути docs/protocol/… в тексте протокола."""
+class FrameworkPaths(unittest.TestCase):
+    """Пути docs/framework/… во всех Markdown-файлах."""
 
     def test_missing_path_is_reported_and_placeholder_is_skipped(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            write(root, "protocol/readme.md",
-                  "Есть `docs/protocol/AGENTS.md` и `docs/protocol/roles/<роль>/AGENTS.md`, "
-                  "нет `docs/protocol/templates/adr/0000-template.md`.\n")
-            write(root, "protocol/AGENTS.md")
+            write(root, "framework/readme.md",
+                  "Есть `docs/framework/AGENTS.md` и `docs/framework/roles/<роль>/AGENTS.md`, "
+                  "нет `docs/framework/templates/adr/0000-template.md`.\n")
+            write(root, "framework/AGENTS.md")
             self.assertEqual(
-                check.check_protocol_paths(root),
-                ["protocol/readme.md:1: пути нет: docs/protocol/templates/adr/0000-template.md"],
+                check.check_framework_paths(root),
+                ["framework/readme.md:1: пути нет: docs/framework/templates/adr/0000-template.md"],
             )
 
 
 class RootPaths(unittest.TestCase):
-    """Пути от корня репозитория вне протокола."""
+    """Пути develop/ и framework/ от корня репозитория."""
 
     def test_missing_root_path_is_reported_and_project_paths_are_skipped(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             write(root, "develop/AGENTS.md",
-                  "Шаблон `develop/templates/tasks/0000-template.md`; в проекте `docs/protocol/AGENTS.md`.\n")
-            write(root, "docs/adr/0001-one.md", "В проекте `protocol/чего-то-нет.md`.\n")
+                  "Шаблон `develop/templates/tasks/0000-template.md`; в проекте `docs/framework/AGENTS.md`.\n")
+            write(root, "docs/adr/0001-one.md", "В проекте `framework/чего-то-нет.md`.\n")
             self.assertEqual(
                 check.check_root_paths(root),
                 ["develop/AGENTS.md:1: пути нет: develop/templates/tasks/0000-template.md"],
@@ -80,41 +80,41 @@ class RoleSet(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
         self.root = Path(self.directory.name)
-        write(self.root, "protocol/AGENTS.md",
+        write(self.root, "framework/AGENTS.md",
               "| Роль | Файл |\n|---|---|\n"
-              "| Аналитик | `docs/protocol/roles/analyst/AGENTS.md` |\n")
-        write(self.root, "protocol/roles/analyst/AGENTS.md", ROLE_FILE.replace("demo", "analyst"))
-        write(self.root, "protocol/roles/extra/AGENTS.md", ROLE_FILE.replace("demo", "extra"))
+              "| Аналитик | `docs/framework/roles/analyst/AGENTS.md` |\n")
+        write(self.root, "framework/roles/analyst/AGENTS.md", ROLE_FILE.replace("demo", "analyst"))
+        write(self.root, "framework/roles/extra/AGENTS.md", ROLE_FILE.replace("demo", "extra"))
 
     def tearDown(self):
         self.directory.cleanup()
 
     def roles(self):
-        return check.check_role_set(self.root, "protocol/AGENTS.md", "protocol/roles", "docs/protocol", True)
+        return check.check_role_set(self.root, "framework/AGENTS.md", "framework/roles", "docs/framework", True)
 
     def test_role_missing_from_table_is_reported(self):
         defects = self.roles()
-        self.assertEqual(defects, ["protocol/AGENTS.md: в таблице нет роли: protocol/roles/extra/AGENTS.md"])
+        self.assertEqual(defects, ["framework/AGENTS.md: в таблице нет роли: framework/roles/extra/AGENTS.md"])
 
     def test_missing_role_file_is_reported(self):
-        write(self.root, "protocol/AGENTS.md",
+        write(self.root, "framework/AGENTS.md",
               "| Роль | Файл |\n|---|---|\n"
-              "| Архитектор | `docs/protocol/roles/architect/AGENTS.md` |\n")
-        self.assertIn("protocol/AGENTS.md: нет файла роли: protocol/roles/architect/AGENTS.md", self.roles())
+              "| Архитектор | `docs/framework/roles/architect/AGENTS.md` |\n")
+        self.assertIn("framework/AGENTS.md: нет файла роли: framework/roles/architect/AGENTS.md", self.roles())
 
     def test_role_file_without_intro_or_section_is_reported(self):
-        write(self.root, "protocol/roles/analyst/AGENTS.md", "# Роль: Аналитик\n\n## 1. Порядок работы\n")
+        write(self.root, "framework/roles/analyst/AGENTS.md", "# Роль: Аналитик\n\n## 1. Порядок работы\n")
         defects = self.roles()
         self.assertIn(
-            "protocol/roles/analyst/AGENTS.md:1: во вступлении нет команды прочитать CONTEXT.md", defects
+            "framework/roles/analyst/AGENTS.md:1: во вступлении нет команды прочитать CONTEXT.md", defects
         )
         self.assertIn(
-            "protocol/roles/analyst/AGENTS.md:1: "
+            "framework/roles/analyst/AGENTS.md:1: "
             "во вступлении нет проектной инструкции docs/roles/analyst/AGENTS.md",
             defects,
         )
-        self.assertIn("protocol/roles/analyst/AGENTS.md: нет раздела «Вход и результат»", defects)
-        self.assertIn("protocol/roles/analyst/AGENTS.md: нет раздела «Границы»", defects)
+        self.assertIn("framework/roles/analyst/AGENTS.md: нет раздела «Вход и результат»", defects)
+        self.assertIn("framework/roles/analyst/AGENTS.md: нет раздела «Границы»", defects)
 
 
 class Docs(unittest.TestCase):
@@ -147,7 +147,7 @@ class Templates(unittest.TestCase):
     def test_missing_template_is_reported(self):
         with tempfile.TemporaryDirectory() as directory:
             defects = check.check_templates(Path(directory))
-            self.assertIn("protocol/templates/adr/0000-template.md: нет шаблона", defects)
+            self.assertIn("framework/templates/adr/0000-template.md: нет шаблона", defects)
             self.assertIn("develop/templates/tasks/0000-template.md: нет шаблона", defects)
             self.assertEqual(len(defects), len(check.REQUIRED_TEMPLATES))
 
