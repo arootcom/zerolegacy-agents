@@ -14,7 +14,7 @@ FROM debian:13-slim
 # python3-pip — pip: поставить Python-пакет, которого нет в образе, в домашний каталог агента
 # (с флагом --break-system-packages — команда в sandbox.md).
 # ca-certificates — корневые сертификаты: без них git, curl и pip не проверяют HTTPS-серверы.
-# librsvg2-bin — rsvg-convert: рендер схем docs/*.svg в PNG, чтобы проверить рисунок и текст на нем.
+# librsvg2-bin — rsvg-convert: рендер схем *.svg в PNG, чтобы проверить рисунок и текст на нем.
 # fonts-liberation — Liberation Sans и Liberation Mono: шрифты из font-family схем, с кириллицей.
 # fontconfig — поиск шрифтов: fc-list показывает, какие шрифты видит рендер.
 RUN apt-get update \

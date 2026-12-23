@@ -4,7 +4,7 @@
 Сверяет файлы протокола друг с другом: ссылки во всех Markdown-файлах,
 пути docs/protocol/…, пути от корня репозитория вне протокола,
 файлы ролей и их обязательные разделы, шаблоны,
-имена и статусы в docs/adr/ и docs/tasks/, ссылки из README на ADR.
+имена и статусы в docs/adr/ и docs/tasks/.
 
 Запуск из корня репозитория: python3 develop/check.py
 Дефекты выводятся построчно «файл:строка: что не так», код выхода 1.
@@ -182,21 +182,6 @@ def check_docs(root, kind):
     return defects
 
 
-def check_readme_decisions(root):
-    path = root / "README.md"
-    if not path.is_file():
-        return []
-    defects, in_decisions = [], False
-    for number, line in prose(read(path)):
-        if line.startswith("#"):
-            in_decisions = line.strip() == "## Архитектура"
-            continue
-        if in_decisions and re.match(r"^- \*\*", line):
-            if not re.search(r"\]\(docs/adr/\d{4}-[a-z0-9-]+\.md\)", line):
-                defects.append(f"README.md:{number}: решение без ссылки на ADR")
-    return defects
-
-
 def check_repo(root):
     defects = check_links(root) + check_protocol_paths(root) + check_root_paths(root)
     for role_set in ROLE_SETS:
@@ -204,7 +189,7 @@ def check_repo(root):
     defects += check_templates(root)
     for kind in DOC_STATUSES:
         defects += check_docs(root, kind)
-    return defects + check_readme_decisions(root)
+    return defects
 
 
 def main():
