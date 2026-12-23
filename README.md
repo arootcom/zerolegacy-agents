@@ -28,6 +28,7 @@
 | `Dockerfile`, `zerolegacy-core-dev.yaml`, `.dockerignore` | Образ песочницы и запуск контейнера `zerolegacy-core-dev` через Docker Compose |
 | `docs/` | [Схема архитектуры](docs/architecture.svg) — рисунок к разделу «Архитектура»; [схема песочницы](docs/sandbox.svg) — к разделу «Песочница»; [решения](docs/adr) — ADR; `docs/tasks/` — файлы задач |
 | `CHANGELOG.md` | [Журнал изменений](CHANGELOG.md): версии, что изменилось и что делать проектам |
+| `TODO.md` | [Кандидаты в задачи](TODO.md) — идеи и обратная связь, которые принесены, но задачей не стали |
 
 ## Ветка `stable`
 
