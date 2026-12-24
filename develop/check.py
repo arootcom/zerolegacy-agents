@@ -2,8 +2,8 @@
 """Команда-проверка репозитория Процессного фреймворка для управляемой ИИ-разработки.
 
 Сверяет файлы фреймворка друг с другом: ссылки во всех Markdown-файлах,
-пути docs/framework/…, пути develop/ и framework/ от корня репозитория,
-файлы ролей и их обязательные разделы, шаблоны,
+пути docs/framework/…, независимость каталога framework/ — он работает сам по себе, его можно
+распространить архивом, — пути develop/ и framework/ от корня репозитория, файлы ролей и их обязательные разделы, шаблоны,
 имена и статусы в docs/adr/ и docs/tasks/.
 
 Запуск из корня репозитория: python3 develop/check.py
@@ -42,6 +42,18 @@ FRAMEWORK_PATH = re.compile(r"`([^`\s]*docs/framework/[^`\s]*)`")
 ROOT_PATH = re.compile(r"`((?:develop|framework)/[^`\s]*)`")
 # Где пути пишут от корня репозитория; внутри framework/ — от docs/framework/, в docs/ — пути проектов.
 ROOT_PATH_FILES = ("README.md", "AGENTS.md", "CHANGELOG.md", "develop")
+# Каталог framework/ работает сам по себе: его можно распространить архивом, и в проекте он лежит
+# один — как docs/framework/. Поэтому ссылки из него ведут внутри каталога, а пути не написаны
+# от корня репозитория и не ведут за его пределы. В Markdown пути стоят в кавычках, в схемах — в подписях.
+PATHS_OUTSIDE_MARKDOWN = (
+    (re.compile(r"`((?:framework|develop)/[^`\s]*)`"), "путь от корня репозитория, а не от docs/framework/"),
+    (re.compile(r"`((?:\.\./)+[^`\s]*)`"), "путь за пределы каталога"),
+)
+PATHS_OUTSIDE_DIAGRAM = (
+    (re.compile(r"(?<![\w/.-])(?:framework|develop)/[\w./-]+"), "путь от корня репозитория, а не от docs/framework/"),
+    (re.compile(r"(?<![\w/.-])(?:\.\./)+[\w./-]+"), "путь за пределы каталога"),
+)
+DIAGRAM_FRAMEWORK_PATH = re.compile(r"(?<![\w/.-])docs/framework/[^)\s<\"]+")
 PLACEHOLDER = re.compile(r"[<>*…]|\b[NX]{4}\b")
 DOC_NAME = re.compile(r"^(\d{4})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
 STATUS = re.compile(r"\*\s*Статус:\*\*\s*(\S+)")
@@ -83,16 +95,75 @@ def prose(text):
             yield number, line
 
 
+def local_links(path):
+    """Ссылки файла вне блоков кода, ведущие в репозиторий: строка, адрес и путь без якоря."""
+    for number, line in prose(read(path)):
+        for target in LINK.findall(line):
+            if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", target) or target.startswith("#"):
+                continue
+            yield number, target, unquote(target.split("#", 1)[0])
+
+
 def check_links(root):
     defects = []
     for path in markdown_files(root):
-        for number, line in prose(read(path)):
-            for target in LINK.findall(line):
-                if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", target) or target.startswith("#"):
-                    continue
-                rel = unquote(target.split("#", 1)[0])
-                if not (path.parent / rel).exists():
-                    defects.append(f"{show(root, path)}:{number}: битая ссылка: {target}")
+        for number, target, rel in local_links(path):
+            if not (path.parent / rel).exists():
+                defects.append(f"{show(root, path)}:{number}: битая ссылка: {target}")
+    return defects
+
+
+def outward_paths(root, path, lines, patterns):
+    """Пути в строках текста или подписей схемы — от корня репозитория или за пределы каталога."""
+    return [
+        f"{show(root, path)}:{number}: {message}: {ref}"
+        for number, line in lines
+        for pattern, message in patterns
+        for ref in pattern.findall(line)
+    ]
+
+
+def check_framework_archive(root):
+    """Каталог framework/ работает сам по себе: его можно распространить архивом,
+    и в проекте он лежит один — как docs/framework/.
+
+    Ссылки и пути docs/framework/… ведут внутри каталога; пути в тексте и в подписях схем
+    не написаны от корня репозитория и не ведут за его пределы — в архиве они не работают.
+    """
+    framework = root / "framework"
+    if not framework.is_dir():
+        return ["framework: нет каталога"]
+    inside = framework.resolve()
+
+    def escapes(ref):
+        return not (framework / ref.split("docs/framework/", 1)[1]).resolve().is_relative_to(inside)
+
+    defects = []
+    for path in markdown_files(framework):
+        lines = list(prose(read(path)))
+        defects += [
+            f"{show(root, path)}:{number}: ссылка за пределы каталога: {target}"
+            for number, target, rel in local_links(path)
+            if not (path.parent / rel).resolve().is_relative_to(inside)
+        ]
+        defects += [
+            f"{show(root, path)}:{number}: путь за пределы каталога: {ref}"
+            for number, line in lines
+            for ref in FRAMEWORK_PATH.findall(line)
+            if not PLACEHOLDER.search(ref) and escapes(ref)
+        ]
+        defects += outward_paths(root, path, lines, PATHS_OUTSIDE_MARKDOWN)
+    for path in sorted(framework.rglob("*.svg")):
+        # Комментарии не считаются; строк в них столько же, сколько было, — номера подписей верны.
+        text = re.sub(r"<!--.*?-->", lambda comment: "\n" * comment.group().count("\n"), read(path), flags=re.S)
+        lines = list(enumerate(text.splitlines(), 1))
+        defects += [
+            f"{show(root, path)}:{number}: путь за пределы каталога: {ref}"
+            for number, line in lines
+            for ref in DIAGRAM_FRAMEWORK_PATH.findall(line)
+            if escapes(ref)
+        ]
+        defects += outward_paths(root, path, lines, PATHS_OUTSIDE_DIAGRAM)
     return defects
 
 
@@ -183,7 +254,7 @@ def check_docs(root, kind):
 
 
 def check_repo(root):
-    defects = check_links(root) + check_framework_paths(root) + check_root_paths(root)
+    defects = check_links(root) + check_framework_paths(root) + check_root_paths(root) + check_framework_archive(root)
     for role_set in ROLE_SETS:
         defects += check_role_set(root, *role_set)
     defects += check_templates(root)

@@ -12,7 +12,7 @@
 - Контейнер `zerolegacy-agents-dev` запускается файлом [zerolegacy-agents-dev.yaml](zerolegacy-agents-dev.yaml): от вашего пользователя, с репозиторием, подключенным томом.
 - Репозиторий остается на компьютере. В контейнере он виден по пути `/workspace`, и команды агента начинаются в нем.
 - ADE подключается к работающему контейнеру и исполняет в нем команды агента. Контейнер она не создает и не запускает.
-- Схемы `framework/architecture.svg` и `docs/sandbox.svg` написаны текстом, как SVG. Чтобы посмотреть рисунок внутри песочницы, схема рендерится в PNG: `rsvg-convert -o /tmp/scheme.png docs/sandbox.svg`; картинка остается в контейнере. Шрифты схем — Liberation Sans и Liberation Mono, они в образе; какие шрифты видит рендер, показывает `fc-list`. В новой схеме называйте шрифты в `font-family` явно, как здесь: общие `sans-serif` и `serif` в этом образе дают Liberation Mono.
+- Схемы `framework/architecture.svg`, `framework/sandbox.svg` и `docs/sandbox.svg` написаны текстом, как SVG. Чтобы посмотреть рисунок внутри песочницы, схема рендерится в PNG: `rsvg-convert -o /tmp/scheme.png docs/sandbox.svg`; картинка остается в контейнере. Шрифты схем — Liberation Sans и Liberation Mono, они в образе; какие шрифты видит рендер, показывает `fc-list`. В новой схеме называйте шрифты в `font-family` явно, как здесь: общие `sans-serif` и `serif` в этом образе дают Liberation Mono.
 - Python-пакет, которого нет в образе, агент ставит себе в домашний каталог: `pip install --user --break-system-packages <пакет>`; он исчезает вместе с контейнером. Без флага `pip install` отказывает — Python образа в Debian защищен по PEP 668, — а `python3 -m venv` не работает: в образе нет `python3-venv`.
 
 ## Что понадобится

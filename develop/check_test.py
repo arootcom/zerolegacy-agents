@@ -1,4 +1,5 @@
 """Тесты команды-проверки: дефекты находятся во временном дереве, репозиторий чист."""
+import shutil
 import sys
 import tempfile
 import unittest
@@ -72,6 +73,118 @@ class RootPaths(unittest.TestCase):
                 check.check_root_paths(root),
                 ["develop/AGENTS.md:1: пути нет: develop/templates/tasks/0000-template.md"],
             )
+
+
+class FrameworkArchive(unittest.TestCase):
+    """Каталог framework/ работает без остального репозитория: его можно распространить архивом."""
+
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.root = Path(self.directory.name)
+        write(self.root, "README.md")
+
+    def tearDown(self):
+        self.directory.cleanup()
+
+    def test_missing_directory_is_reported(self):
+        self.assertEqual(check.check_framework_archive(self.root), ["framework: нет каталога"])
+
+    def test_link_outside_framework_is_reported_and_code_is_skipped(self):
+        write(self.root, "framework/sandbox.md")
+        write(self.root, "framework/sandbox.svg")
+        write(self.root, "framework/readme.md",
+              "[наружу](../README.md), [внутрь](sandbox.md#как), [схема](sandbox.svg) и [сайт](https://example.ru).\n"
+              "```bash\nln -s ../external/agents/framework docs/framework\n```\n")
+        self.assertEqual(
+            check.check_framework_archive(self.root),
+            ["framework/readme.md:1: ссылка за пределы каталога: ../README.md"],
+        )
+
+    def test_repo_root_and_escaping_paths_are_reported(self):
+        write(self.root, "framework/AGENTS.md",
+              "Есть `framework/AGENTS.md`, `develop/check.py` и `../sandbox.md`; "
+              "верно — `docs/framework/AGENTS.md` и точка `..`.\n")
+        self.assertEqual(
+            check.check_framework_archive(self.root),
+            [
+                "framework/AGENTS.md:1: путь от корня репозитория, а не от docs/framework/: framework/AGENTS.md",
+                "framework/AGENTS.md:1: путь от корня репозитория, а не от docs/framework/: develop/check.py",
+                "framework/AGENTS.md:1: путь за пределы каталога: ../sandbox.md",
+            ],
+        )
+
+    def test_diagram_labels_are_reported_except_comments(self):
+        write(self.root, "framework/scheme.svg",
+              "<svg>\n<!-- было: framework/AGENTS.md и ../x -->\n"
+              "<text>docs/framework/AGENTS.md</text>\n<text>framework/AGENTS.md</text>\n</svg>\n")
+        self.assertEqual(
+            check.check_framework_archive(self.root),
+            ["framework/scheme.svg:4: путь от корня репозитория, а не от docs/framework/: framework/AGENTS.md"],
+        )
+
+    def test_multiline_diagram_comment_is_not_counted(self):
+        write(self.root, "framework/scheme.svg",
+              "<svg>\n<!--\nбыло: develop/check.py и ../x\n-->\n<text>framework/AGENTS.md</text>\n</svg>\n")
+        self.assertEqual(
+            check.check_framework_archive(self.root),
+            ["framework/scheme.svg:5: путь от корня репозитория, а не от docs/framework/: framework/AGENTS.md"],
+        )
+
+    def test_framework_path_escaping_directory_is_reported(self):
+        write(self.root, "framework/AGENTS.md",
+              "Есть `docs/framework/../../README.md`, а `docs/framework/` и `docs/framework/roles/<роль>/AGENTS.md` — можно.\n")
+        self.assertEqual(
+            check.check_framework_archive(self.root),
+            ["framework/AGENTS.md:1: путь за пределы каталога: docs/framework/../../README.md"],
+        )
+
+    def test_diagram_framework_path_escaping_directory_is_reported(self):
+        write(self.root, "framework/scheme.svg",
+              "<svg>\n<text>docs/framework/AGENTS.md и docs/framework/roles/</text>\n"
+              "<text>docs/framework/../../README.md</text>\n</svg>\n")
+        self.assertEqual(
+            check.check_framework_archive(self.root),
+            ["framework/scheme.svg:3: путь за пределы каталога: docs/framework/../../README.md"],
+        )
+
+    def test_diagram_placeholders_and_bare_directory_are_not_reported(self):
+        write(self.root, "framework/scheme.svg",
+              "<svg>\n<text>docs/framework/ и docs/framework/roles/&lt;роль&gt;/AGENTS.md, docs/framework/…</text>\n</svg>\n")
+        self.assertEqual(check.check_framework_archive(self.root), [])
+
+    def test_symlink_outside_is_reported_for_links_and_paths(self):
+        write(self.root, "framework/readme.md")
+        try:
+            (self.root / "framework" / "outside").symlink_to(self.root / "README.md")
+            (self.root / "framework" / "inside").symlink_to(self.root / "framework" / "readme.md")
+        except OSError as error:
+            self.skipTest(f"симлинки недоступны: {error}")
+        write(self.root, "framework/AGENTS.md",
+              "[наружу](outside) и `docs/framework/outside`; [внутрь](inside) и `docs/framework/inside` — можно.\n")
+        self.assertEqual(
+            check.check_framework_archive(self.root),
+            [
+                "framework/AGENTS.md:1: ссылка за пределы каталога: outside",
+                "framework/AGENTS.md:1: путь за пределы каталога: docs/framework/outside",
+            ],
+        )
+
+    def test_repository_framework_is_independent(self):
+        self.assertEqual(check.check_framework_archive(check.ROOT), [])
+
+    def test_repository_archive_keeps_links_and_paths(self):
+        """Буквально: каталог, распакованный из архива в проект как docs/framework/."""
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory)
+            placed = project / "docs" / "framework"
+            shutil.copytree(check.ROOT / "framework", placed)
+            missing = [
+                ref for path in check.markdown_files(placed)
+                for _, line in check.prose(check.read(path))
+                for ref in check.FRAMEWORK_PATH.findall(line)
+                if not check.PLACEHOLDER.search(ref) and not (project / ref).exists()
+            ]
+            self.assertEqual(check.check_links(project) + missing, [])
 
 
 class RoleSet(unittest.TestCase):
