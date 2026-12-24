@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="440" viewBox="0 0 1000 564" role="img" aria-labelledby="t d" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
+<!-- Схема к разделу «Архитектура» readme фреймворка, часть 1 из 2 — кто работает; часть 2 — architecture-2.svg. Держать в согласии с AGENTS.md и readme.md этого каталога. После каждой правки перерисовать architecture-1.png — та же картинка для публикаций: rsvg-convert -b white -o architecture-1.png architecture-1.svg -->
+<title id="t">Архитектура Процессного фреймворка для управляемой ИИ-разработки — кто работает</title>
+<desc id="d">Пользователь ставит задачу Tech Lead / PM; Tech Lead передает работу по очереди четырем ролям-субагентам — Аналитику, Архитектору, Разработчику и Тестировщику — и принимает результат командами. Роли не общаются друг с другом, все передачи идут через Tech Lead.</desc>
+<rect width="1000" height="564" fill="#ffffff"/>
+<!-- Заголовок -->
+<text x="48" y="58" font-size="21" fill="#1f2328" text-anchor="start"><tspan font-weight="bold">Архитектура Процессного фреймворка для управляемой ИИ-разработки</tspan></text>
+<text x="48" y="82" font-size="12.5" fill="#59636e" text-anchor="start">Главный агент — Tech Lead / PM: передает задачи ролям-субагентам. Без принятого пользователем сценария код не пишется.</text>
+<!-- Зона 1: кто работает -->
+<rect x="28" y="118" width="944" height="418" rx="14" fill="#f7f9fb" stroke="#e4e9ef" stroke-width="1"/>
+<text x="48" y="143" font-size="12" fill="#57606a" text-anchor="start" font-weight="bold" letter-spacing="0.6">КТО РАБОТАЕТ</text>
+<rect x="48" y="158" width="230" height="104" rx="9" fill="#eaeef2" stroke="#77808b" stroke-width="1.25"/>
+<circle cx="70" cy="170" r="6.5" fill="#77808b"/>
+<path d="M58.5,190 a11.5,11.5 0 0 1 23,0 z" fill="#77808b"/>
+<text x="92" y="184" font-size="14.5" fill="#1f2328" text-anchor="start"><tspan font-weight="bold">Пользователь</tspan></text>
+<text x="92" y="206" font-size="12" fill="#59636e" text-anchor="start">ставит задачу,</text>
+<text x="92" y="222" font-size="12" fill="#59636e" text-anchor="start">снимает гейты,</text>
+<text x="92" y="238" font-size="12" fill="#59636e" text-anchor="start">принимает результат</text>
+<rect x="362" y="158" width="588" height="104" rx="9" fill="#d8e7f8" stroke="#2a6db5" stroke-width="1.75"/>
+<text x="378" y="184" font-size="15" fill="#1f2328" text-anchor="start"><tspan font-weight="bold" fill="#123d6b">Tech Lead / PM</tspan></text>
+<text x="936" y="184" font-size="11" fill="#59636e" text-anchor="end">главный агент</text>
+<text x="378" y="208" font-size="12.5" fill="#1f2328" text-anchor="start">разбирает запрос, решает, какие роли нужны, и передает им работу</text>
+<text x="378" y="226" font-size="12.5" fill="#1f2328" text-anchor="start">ведет файл задачи<tspan dx="3.47" font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace" font-size="11.5" fill="#34507a">docs/tasks/NNNN-название.md</tspan>: состояние в файле, не в памяти</text>
+<text x="378" y="243" font-size="12.5" fill="#1f2328" text-anchor="start">проверяет работу сам, командами: тесты,<tspan dx="3.47" font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace" font-size="11.5" fill="#34507a">git status --porcelain</tspan></text>
+<polygon points="359,188 351,191.68 351,184.32" fill="#8b949e"/>
+<line x1="281" y1="188" x2="351" y2="188" stroke="#8b949e" stroke-width="1.4" stroke-linecap="round"/>
+<text x="320" y="180" font-size="11.5" fill="#59636e" text-anchor="middle">запрос</text>
+<polygon points="281,226 289,222.32 289,229.68" fill="#8b949e"/>
+<line x1="359" y1="226" x2="289" y2="226" stroke="#8b949e" stroke-width="1.4" stroke-linecap="round"/>
+<text x="320" y="242" font-size="11.5" fill="#59636e" text-anchor="middle">доклад</text>
+<line x1="656" y1="262" x2="656" y2="280" stroke="#8b949e" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="156.125" y1="280" x2="843.875" y2="280" stroke="#8b949e" stroke-width="1.4" stroke-linecap="round"/>
+<text x="499.75" y="322" font-size="11.5" fill="#1f2328" text-anchor="middle">задание ↓<tspan dx="12.78" fill="#59636e">·</tspan><tspan dx="12.78">↑ отчет</tspan></text>
+<polygon points="156.125,356 152.445,348 159.805,348" fill="#8b949e"/>
+<polygon points="156.125,280 159.805,288 152.445,288" fill="#8b949e"/>
+<line x1="156.125" y1="288" x2="156.125" y2="348" stroke="#8b949e" stroke-width="1.4" stroke-linecap="round"/>
+<rect x="48" y="356" width="216.25" height="134" rx="9" fill="#d8f1e0" stroke="#379e5a" stroke-width="1.25"/>
+<rect x="58" y="369" width="3.5" height="100" rx="1.75" fill="#379e5a"/>
+<text x="70" y="385" font-size="14.5" fill="#1f2328" text-anchor="start"><tspan font-weight="bold" fill="#0f5a2d">Аналитик</tspan></text>
+<text x="252.25" y="384" font-size="10.5" fill="#59636e" text-anchor="end">субагент</text>
+<text x="70" y="413" font-size="12.5" fill="#1f2328" text-anchor="start"><tspan fill="#59636e">пользовательские</tspan></text>
+<text x="70" y="432" font-size="12.5" fill="#1f2328" text-anchor="start"><tspan fill="#59636e">сценарии в</tspan><tspan dx="3.47" font-family="Consolas, Menlo, 'Liberation Mono', 'Courier New', monospace" font-size="11.5" fill="#59636e">docs/usecases/</tspan></text>
+<text x="70" y="451" font-size="12.5" fill="#1f2328" text-anchor="start">сдает сценарий и</text>
+<text x="70" y="470" font-size="12.5" fill="#1f2328" text-anchor="start">открытые вопросы</text>
+<polygon points="385.375,356 381.695,348 389.055,348" fill="#8b949e"/>
+<polygon points="385.375,280 389.055,288 381.695,288" fill="#8b949e"/>
+<line x1="385.375" y1="288" x2="385.375" y2="348" stroke="#8b949e" stroke-width="1.4" stroke-linecap="round"/>
+<rect x="277.25" y="356" width="216.25" height="134" rx="9" fill="#ebe3f9" stroke="#7d5bd6" stroke-width="1.25"/>
+<rect x="287.25" y="369" width="3.5" height="100" rx="1.75" fill="#7d5bd6"/>
+<text x="299.25" y="385" font-size="14.5" fill="#1f2328" text-anchor="start"><tspan font-weight="bold" fill="#4a2a99">Архитектор</tspan></text>
+<text x="481.5" y="384" font-size="10.5" fill="#59636e" text-anchor="end">субагент</text>
+<text x="299.25" y="413" font-size="12.5" fill="#1f2328" text-anchor="start"><tspan fill="#59636e">слои и зависимости</tspan></text>
+<text x="299.25" y="432" font-size="12.5" fill="#1f2328" text-anchor="start">сдает план по слоям</text>
+<text x="299.25" y="451" font-size="12.5" fill="#1f2328" text-anchor="start">в «Связи»; ADR —</text>
+<text x="299.25" y="470" font-size="12.5" fill="#1f2328" text-anchor="start">если нужно новое решение</text>
+<polygon points="614.625,356 610.945,348 618.305,348" fill="#8b949e"/>
+<polygon points="614.625,280 618.305,288 610.945,288" fill="#8b949e"/>
+<line x1="614.625" y1="288" x2="614.625" y2="348" stroke="#8b949e" stroke-width="1.4" stroke-linecap="round"/>
+<rect x="506.5" y="356" width="216.25" height="134" rx="9" fill="#d8eef4" stroke="#1d93a8" stroke-width="1.25"/>
+<rect x="516.5" y="369" width="3.5" height="100" rx="1.75" fill="#1d93a8"/>
+<text x="528.5" y="385" font-size="14.5" fill="#1f2328" text-anchor="start"><tspan font-weight="bold" fill="#0b5260">Разработчик</tspan></text>
+<text x="710.75" y="384" font-size="10.5" fill="#59636e" text-anchor="end">субагент</text>
+<text x="528.5" y="413" font-size="12.5" fill="#1f2328" text-anchor="start"><tspan fill="#59636e">код по слоям с тестами</tspan></text>
+<text x="528.5" y="432" font-size="12.5" fill="#1f2328" text-anchor="start">сдает реализацию,</text>
+<text x="528.5" y="451" font-size="12.5" fill="#1f2328" text-anchor="start">зеленые тесты и ссылки</text>
+<text x="528.5" y="470" font-size="12.5" fill="#1f2328" text-anchor="start">на код в «Связи»</text>
+<polygon points="843.875,356 840.195,348 847.555,348" fill="#8b949e"/>
+<polygon points="843.875,280 847.555,288 840.195,288" fill="#8b949e"/>
+<line x1="843.875" y1="288" x2="843.875" y2="348" stroke="#8b949e" stroke-width="1.4" stroke-linecap="round"/>
+<rect x="735.75" y="356" width="216.25" height="134" rx="9" fill="#fdebdb" stroke="#dd8a3e" stroke-width="1.25"/>
+<rect x="745.75" y="369" width="3.5" height="100" rx="1.75" fill="#dd8a3e"/>
+<text x="757.75" y="385" font-size="14.5" fill="#1f2328" text-anchor="start"><tspan font-weight="bold" fill="#87460d">Тестировщик</tspan></text>
+<text x="940" y="384" font-size="10.5" fill="#59636e" text-anchor="end">субагент</text>
+<text x="757.75" y="413" font-size="12.5" fill="#1f2328" text-anchor="start"><tspan fill="#59636e">независимая проверка</tspan></text>
+<text x="757.75" y="432" font-size="12.5" fill="#1f2328" text-anchor="start"><tspan fill="#59636e">по сценарию; пишет тесты</tspan></text>
+<text x="757.75" y="451" font-size="12.5" fill="#1f2328" text-anchor="start">сдает вердикт, баги и</text>
+<text x="757.75" y="470" font-size="12.5" fill="#1f2328" text-anchor="start">чек-лист ручной проверки</text>
+<text x="48" y="508" font-size="11.5" fill="#59636e" text-anchor="start">Роли — субагенты: не общаются друг с другом, все передачи идут через Tech Lead; пишущие роли работают по очереди.</text>
+</svg>

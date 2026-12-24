@@ -6,7 +6,9 @@
 
 ## Архитектура
 
-![Архитектура фреймворка: кто работает, как идет работа, два уровня инструкций](architecture.svg)
+![Архитектура фреймворка, часть 1: кто работает](architecture-1.svg)
+
+![Архитектура фреймворка, часть 2: как идет работа, два уровня инструкций](architecture-2.svg)
 
 Фреймворк держится на шести решениях:
 
@@ -30,7 +32,9 @@
 | [roles/tester/AGENTS.md](roles/tester/AGENTS.md) | Тестировщик: независимая проверка по сценарию, баги, чек-лист ручной проверки интерфейса |
 | [init.sh](init.sh) | Подключение нового проекта: создает файлы проекта из шаблонов — входной файл, `CONTEXT.md`, файлы песочницы; работает только в пустом репозитории |
 | [templates/](templates) | Шаблоны документации: [ADR](templates/adr/0000-template.md), [сценарий](templates/usecases/0000-template.md), [readme сценариев](templates/usecases/readme.md), [файл задачи](templates/tasks/0000-template.md); с них начинается проект — [входной файл](templates/AGENTS.md), [CONTEXT.md](templates/CONTEXT.md) и файлы песочницы: [Dockerfile](templates/sandbox/Dockerfile), [Compose](templates/sandbox/compose.yaml), [.dockerignore](templates/sandbox/.dockerignore) |
-| [architecture.svg](architecture.svg) | Схема архитектуры — кто работает, как идет работа, два уровня инструкций; рисунок к разделу «Архитектура» |
+| [architecture-1.svg](architecture-1.svg) | Схема архитектуры, часть 1 — кто работает; рисунок к разделу «Архитектура» |
+| [architecture-2.svg](architecture-2.svg) | Схема архитектуры, часть 2 — как идет работа и два уровня инструкций; рисунок к разделу «Архитектура» |
+| [architecture-1.png](architecture-1.png), [architecture-2.png](architecture-2.png) | Те же картинки в PNG, 780×440 — для публикаций вне репозитория; перерисовываются из своих SVG после каждой правки схемы |
 | [sandbox.svg](sandbox.svg) | Схема песочницы проекта — что остается на компьютере, что работает в контейнере и где граница; рисунок к разделу «Как это устроено» `sandbox.md` |
 | [sandbox.md](sandbox.md) | Песочница проекта: как завести песочницу по требованиям раздела «Песочница проекта» — образ, файл Compose, запуск, — подключить ADE, описать ее в `CONTEXT.md` и проверить границу |
 
