@@ -35,7 +35,7 @@ if [ "$superproject" != "$root" ]; then
     if [ -n "$superproject" ]; then
         die "запустите из корня проекта, а не из каталога фреймворка: $superproject"
     fi
-    die "каталог фреймворка не подключен как submodule этого проекта. Подключите его первым шагом: git submodule add -b stable <адрес репозитория фреймворка> external/zerolegacy-agents"
+    die "каталог фреймворка не подключен как submodule этого проекта. Подключите его первым шагом: git submodule add -b develop <адрес репозитория фреймворка> external/zerolegacy-agents"
 fi
 
 # Новый проект: коммитов нет.
@@ -58,7 +58,7 @@ while IFS= read -r line; do
 done < <(git status --porcelain --untracked-files=normal)
 case "$seen" in
     ms | sm) ;;
-    *) die "фреймворк не подключен командой git submodule add. Подключите его первым шагом: git submodule add -b stable <адрес репозитория фреймворка> external/zerolegacy-agents" ;;
+    *) die "фреймворк не подключен командой git submodule add. Подключите его первым шагом: git submodule add -b develop <адрес репозитория фреймворка> external/zerolegacy-agents" ;;
 esac
 
 # Имя проекта — аргумент или имя каталога; имя контейнера песочницы — <имя>-dev:
