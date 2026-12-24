@@ -8,7 +8,7 @@
 
 | Путь | Что там |
 |---|---|
-| `framework/` | Сам фреймворк: [AGENTS.md](framework/AGENTS.md) — роль Tech Lead и общие правила, `roles/` — инструкции ролей, `templates/` — шаблоны документации, [architecture.svg](framework/architecture.svg) — схема архитектуры, [sandbox.md](framework/sandbox.md) — инструкция песочницы проекта, [sandbox.svg](framework/sandbox.svg) — схема к ней. Начать — с [framework/readme.md](framework/readme.md) |
+| `framework/` | Сам фреймворк: [AGENTS.md](framework/AGENTS.md) — роль Tech Lead и общие правила, `roles/` — инструкции ролей, `templates/` — шаблоны документации и проектных файлов, [init.sh](framework/init.sh) — подключение нового проекта, [architecture.svg](framework/architecture.svg) — схема архитектуры, [sandbox.md](framework/sandbox.md) — инструкция песочницы проекта, [sandbox.svg](framework/sandbox.svg) — схема к ней. Начать — с [framework/readme.md](framework/readme.md) |
 | `develop/` | Протокол разработки: [AGENTS.md](develop/AGENTS.md) — роль Tech Lead в этом репозитории; [CONTEXT.md](develop/CONTEXT.md) — контекст репозитория: карта фреймворка, команды, права ролей; [roles/checker](develop/roles/checker/AGENTS.md) — Проверяющий; `templates/` — шаблон файла задачи; `check.py` — команда-проверка |
 | `AGENTS.md` | [Входная точка ADE](AGENTS.md) для этого репозитория |
 | `sandbox.md` | [Песочница](sandbox.md): разработка фреймворка в контейнере — запуск, подключение ADE, границы безопасности |

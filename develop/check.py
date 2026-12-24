@@ -3,8 +3,8 @@
 
 Сверяет файлы фреймворка друг с другом: ссылки во всех Markdown-файлах,
 пути docs/framework/…, независимость каталога framework/ — он работает сам по себе, его можно
-распространить архивом, — пути develop/ и framework/ от корня репозитория, файлы ролей и их обязательные разделы, шаблоны,
-имена и статусы в docs/adr/ и docs/tasks/.
+распространить архивом, — пути develop/ и framework/ от корня репозитория, файлы ролей и их обязательные разделы,
+шаблоны и разделы шаблона CONTEXT.md — с таблицей раздела 6 файла Tech Lead, имена и статусы в docs/adr/ и docs/tasks/.
 
 Запуск из корня репозитория: python3 develop/check.py
 Дефекты выводятся построчно «файл:строка: что не так», код выхода 1.
@@ -29,8 +29,19 @@ REQUIRED_TEMPLATES = (
     "framework/templates/tasks/0000-template.md",
     "framework/templates/usecases/0000-template.md",
     "framework/templates/usecases/readme.md",
+    "framework/templates/AGENTS.md",
+    "framework/templates/CONTEXT.md",
+    "framework/templates/sandbox/Dockerfile",
+    "framework/templates/sandbox/compose.yaml",
+    "framework/templates/sandbox/.dockerignore",
     "develop/templates/tasks/0000-template.md",
 )
+# Обязательные разделы CONTEXT.md проекта: первый столбец таблицы раздела 6 файла Tech Lead
+# и заголовки «## » шаблона — они совпадают.
+CONTEXT_TEMPLATE = "framework/templates/CONTEXT.md"
+CONTEXT_TABLE = re.compile(r"^## 6\.[^\n]*\n(.*?)(?=^## |\Z)", re.S | re.M)
+TABLE_ROW = re.compile(r"^\|\s*([^|]+?)\s*\|", re.M)
+TEMPLATE_HEADING = re.compile(r"^## (.+?)\s*$", re.M)
 # docs/<каталог>: допустимые первые слова строки «Статус»
 DOC_STATUSES = {
     "adr": {"Предложено", "Принято", "Устарело"},
@@ -230,6 +241,47 @@ def check_templates(root):
     ]
 
 
+def context_sections(lead_text):
+    """Обязательные разделы CONTEXT.md проекта — первый столбец таблицы раздела 6 файла Tech Lead."""
+    section = CONTEXT_TABLE.search(lead_text)
+    if not section:
+        return None
+    return [row for row in TABLE_ROW.findall(section.group(1)) if row != "Раздел" and set(row) != {"-"}]
+
+
+def check_context_template(root):
+    """Шаблон CONTEXT.md повторяет раздел 6 файла Tech Lead: те же разделы, в том же порядке.
+
+    Изменился раздел в таблице — изменился шаблон, иначе проект начинается с устаревшей формы.
+    """
+    lead = root / "framework/AGENTS.md"
+    template = root / CONTEXT_TEMPLATE
+    if not lead.is_file() or not template.is_file():
+        return []  # недостающий файл сообщает другая проверка
+    sections = context_sections(read(lead))
+    if not sections:
+        return [f"{show(root, lead)}: нет раздела 6 с таблицей разделов CONTEXT.md"]
+    text = read(template)
+    defects = []
+    headings = []
+    for match in TEMPLATE_HEADING.finditer(text):
+        heading = match.group(1)
+        headings.append(heading)
+        if heading not in sections:
+            defects.append(
+                f"{CONTEXT_TEMPLATE}:{line_of(text, match.start())}: "
+                f"лишний раздел «{heading}» — в разделе 6 framework/AGENTS.md его нет"
+            )
+    defects += [
+        f"{CONTEXT_TEMPLATE}: нет раздела «{section}» из раздела 6 framework/AGENTS.md"
+        for section in sections
+        if section not in headings
+    ]
+    if not defects and headings != sections:
+        defects.append(f"{CONTEXT_TEMPLATE}:1: порядок разделов расходится с разделом 6 framework/AGENTS.md")
+    return defects
+
+
 def check_docs(root, kind):
     directory = root / "docs" / kind
     if not directory.is_dir():
@@ -254,7 +306,13 @@ def check_docs(root, kind):
 
 
 def check_repo(root):
-    defects = check_links(root) + check_framework_paths(root) + check_root_paths(root) + check_framework_archive(root)
+    defects = (
+        check_links(root)
+        + check_framework_paths(root)
+        + check_root_paths(root)
+        + check_framework_archive(root)
+        + check_context_template(root)
+    )
     for role_set in ROLE_SETS:
         defects += check_role_set(root, *role_set)
     defects += check_templates(root)

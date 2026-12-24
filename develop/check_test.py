@@ -1,5 +1,7 @@
 """Тесты команды-проверки: дефекты находятся во временном дереве, репозиторий чист."""
+import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -263,6 +265,184 @@ class Templates(unittest.TestCase):
             self.assertIn("framework/templates/adr/0000-template.md: нет шаблона", defects)
             self.assertIn("develop/templates/tasks/0000-template.md: нет шаблона", defects)
             self.assertEqual(len(defects), len(check.REQUIRED_TEMPLATES))
+
+
+LEAD_SECTIONS = (
+    "# Tech Lead\n\n## 5. Приемка\n\n| Роль | Путь |\n|---|---|\n| Аналитик | a |\n\n"
+    "## 6. Локальный уровень\n\n| Раздел | Что в нем | Кому |\n|---|---|---|\n"
+    "| Что за проект | Продукт | Всем |\n| Песочница | Контейнер | Всем |\n\n## 7. Документация\n"
+)
+
+
+class ContextTemplate(unittest.TestCase):
+    """Шаблон CONTEXT.md повторяет раздел 6 файла Tech Lead: таблица в другом разделе не считается."""
+
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.root = Path(self.directory.name)
+        write(self.root, "framework/AGENTS.md", LEAD_SECTIONS)
+
+    def tearDown(self):
+        self.directory.cleanup()
+
+    def template(self, text):
+        write(self.root, "framework/templates/CONTEXT.md", text)
+        return check.check_context_template(self.root)
+
+    def test_same_sections_are_not_reported(self):
+        self.assertEqual(self.template("# Проект\n\n## Что за проект\n\n*Продукт.*\n\n## Песочница\n\n*Контейнер.*\n"), [])
+
+    def test_missing_and_extra_sections_are_reported(self):
+        defects = self.template("# Проект\n\n## Что за проект\n\n*Продукт.*\n\n## Глоссарий\n\n*Термины.*\n")
+        self.assertEqual(
+            defects,
+            [
+                "framework/templates/CONTEXT.md:7: лишний раздел «Глоссарий» — в разделе 6 framework/AGENTS.md его нет",
+                "framework/templates/CONTEXT.md: нет раздела «Песочница» из раздела 6 framework/AGENTS.md",
+            ],
+        )
+
+    def test_other_order_is_reported(self):
+        defects = self.template("# Проект\n\n## Песочница\n\n*Контейнер.*\n\n## Что за проект\n\n*Продукт.*\n")
+        self.assertEqual(
+            defects, ["framework/templates/CONTEXT.md:1: порядок разделов расходится с разделом 6 framework/AGENTS.md"]
+        )
+
+    def test_lead_without_table_is_reported(self):
+        write(self.root, "framework/AGENTS.md", "# Tech Lead\n\n## 6. Локальный уровень\n\nТаблицы нет.\n")
+        self.assertEqual(
+            self.template("# Проект\n\n## Что за проект\n\n*Продукт.*\n"),
+            ["framework/AGENTS.md: нет раздела 6 с таблицей разделов CONTEXT.md"],
+        )
+
+
+class InitScript(unittest.TestCase):
+    """init.sh подключает к фреймворку только новый пустой проект.
+
+    Репозиторий фреймворка для теста собирается из рабочего каталога framework/ — вместе
+    с незакоммиченными файлами, — и коммитится во временном каталоге: это фикстура теста,
+    а не коммит в репозитории фреймворка.
+    """
+
+    SCRIPT = "external/zerolegacy-agents/framework/init.sh"
+    CREATED = (
+        "AGENTS.md",
+        "CONTEXT.md",
+        ".dockerignore",
+        "docs/framework",
+        "docs/usecases/readme.md",
+        "sandbox/Dockerfile",
+        "sandbox/compose.yaml",
+        "sandbox/.dockerignore",
+    )
+
+    def setUp(self):
+        if not shutil.which("git"):
+            self.skipTest("нет git")
+        self.directory = tempfile.TemporaryDirectory()
+        self.root = Path(self.directory.name)
+        self.source = self.root / "source"
+        shutil.copytree(check.ROOT / "framework", self.source / "framework")
+        self.git(self.source, "init", "--quiet")
+        self.git(self.source, "add", "--all")
+        self.git(
+            self.source, "-c", "user.name=test", "-c", "user.email=test@test",
+            "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "framework",
+        )
+
+    def tearDown(self):
+        self.directory.cleanup()
+
+    def git(self, cwd, *args):
+        subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True)
+
+    def project(self, name, connect=True):
+        """Новый репозиторий — в состоянии сразу после git submodule add, если фреймворк подключен."""
+        path = self.root / "project" / name
+        path.mkdir(parents=True)
+        self.git(path, "init", "--quiet")
+        if connect:
+            self.git(
+                path, "-c", "protocol.file.allow=always", "submodule", "add", "--quiet",
+                str(self.source), "external/zerolegacy-agents",
+            )
+        return path
+
+    def init(self, project, *args, cwd=None):
+        script = project / self.SCRIPT
+        if not os.access(script, os.X_OK):
+            self.fail("framework/init.sh без права на исполнение — chmod +x")
+        return subprocess.run([str(script), *args], cwd=cwd or project, capture_output=True, encoding="utf-8")
+
+    def read(self, project, name):
+        return (project / name).read_text(encoding="utf-8")
+
+    def assert_refused(self, project, result, word):
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn(word, result.stderr)
+        for name in self.CREATED:
+            self.assertFalse((project / name).exists(), name)
+
+    def test_new_empty_project_is_connected(self):
+        project = self.project("demo")
+        result = self.init(project)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Фреймворк подключен: demo", result.stdout)
+        for name in self.CREATED:
+            self.assertTrue((project / name).exists(), name)
+        self.assertEqual(os.readlink(project / "docs/framework"), "../external/zerolegacy-agents/framework")
+        self.assertTrue((project / "docs/framework/AGENTS.md").is_file())
+        entry = self.read(project, "AGENTS.md")
+        self.assertEqual(entry.splitlines()[0], "# demo: инструкции для агентов")
+        for name in ("AGENTS.md", "CONTEXT.md", "sandbox/compose.yaml"):
+            self.assertNotIn("<проект>", self.read(project, name), name)
+        for _, line in check.prose(entry):
+            for ref in check.FRAMEWORK_PATH.findall(line):
+                self.assertTrue((project / ref).exists(), ref)
+        self.assertEqual(
+            [line[3:] for line in self.read(project, "CONTEXT.md").splitlines() if line.startswith("## ")],
+            check.context_sections(check.read(check.ROOT / "framework/AGENTS.md")),
+        )
+        self.assertIn("контейнере `demo-dev`", self.read(project, "CONTEXT.md"))
+        self.assertIn("container_name: demo-dev\n", self.read(project, "sandbox/compose.yaml"))
+
+    def test_name_is_normalized_and_argument_wins(self):
+        for directory, args, name in (("My Demo", (), "my-demo"), ("проект", ("My_App",), "my-app")):
+            with self.subTest(directory=directory, args=args):
+                project = self.project(directory)
+                result = self.init(project, *args)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(
+                    self.read(project, "AGENTS.md").splitlines()[0], f"# {name}: инструкции для агентов"
+                )
+                self.assertIn(f"container_name: {name}-dev\n", self.read(project, "sandbox/compose.yaml"))
+
+    def test_unusable_directory_name_is_refused_until_given(self):
+        project = self.project("проект")
+        self.assert_refused(project, self.init(project), "из имени каталога")
+        self.assert_refused(project, self.init(project, "проект"), "из аргумента «проект»")
+        self.assertEqual(self.init(project, "app").returncode, 0)
+
+    def test_anything_but_new_empty_project_is_refused(self):
+        project = self.project("with-file")
+        write(project, "README.md", "В проекте уже есть файлы.\n")
+        self.assert_refused(project, self.init(project), "файлы")
+
+        project = self.project("with-commit")
+        self.git(
+            project, "-c", "user.name=test", "-c", "user.email=test@test",
+            "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "init",
+        )
+        self.assert_refused(project, self.init(project), "коммиты")
+
+        project = self.project("with-copy", connect=False)
+        shutil.copytree(self.source / "framework", project / "external/zerolegacy-agents/framework")
+        self.assert_refused(project, self.init(project), "submodule")
+
+        project = self.project("demo")
+        (project / "notes").mkdir()  # пустой каталог git не считает файлом — проект все еще пуст
+        self.assert_refused(project, self.init(project, cwd=project / "notes"), "из корня проекта")
+        self.assert_refused(project, self.init(project, cwd=project / "external/zerolegacy-agents"), "из корня проекта")
 
 
 class Repository(unittest.TestCase):
