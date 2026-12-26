@@ -4,7 +4,8 @@
 Сверяет файлы фреймворка друг с другом: ссылки во всех Markdown-файлах,
 пути docs/framework/…, независимость каталога framework/ — он работает сам по себе, его можно
 распространить архивом, — пути develop/ и framework/ от корня репозитория, файлы ролей и их обязательные разделы,
-шаблоны и разделы шаблона CONTEXT.md — с таблицей раздела 6 файла Tech Lead, имена и статусы в docs/adr/ и docs/tasks/.
+шаблоны и разделы шаблона CONTEXT.md — с таблицей раздела 6 файла Tech Lead, имена, статусы и нумерацию
+документов этого репозитория — в framework/docs/ и develop/docs/.
 
 Запуск из корня репозитория: python3 develop/check.py
 Дефекты выводятся построчно «файл:строка: что не так», код выхода 1.
@@ -42,7 +43,7 @@ CONTEXT_TEMPLATE = "framework/templates/CONTEXT.md"
 CONTEXT_TABLE = re.compile(r"^## 6\.[^\n]*\n(.*?)(?=^## |\Z)", re.S | re.M)
 TABLE_ROW = re.compile(r"^\|\s*([^|]+?)\s*\|", re.M)
 TEMPLATE_HEADING = re.compile(r"^## (.+?)\s*$", re.M)
-# docs/<каталог>: допустимые первые слова строки «Статус»
+# Допустимые первые слова строки «Статус» — у ADR и задач в обоих каталогах
 DOC_STATUSES = {
     "adr": {"Предложено", "Принято", "Устарело"},
     "tasks": {"В", "Ожидает", "Завершена"},
@@ -51,8 +52,16 @@ DOC_STATUSES = {
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 FRAMEWORK_PATH = re.compile(r"`([^`\s]*docs/framework/[^`\s]*)`")
 ROOT_PATH = re.compile(r"`((?:develop|framework)/[^`\s]*)`")
-# Где пути пишут от корня репозитория; внутри framework/ — от docs/framework/, в docs/ — пути проектов.
+# Где пути пишут от корня репозитория; внутри framework/ — от docs/framework/.
 ROOT_PATH_FILES = ("README.md", "AGENTS.md", "CHANGELOG.md", "develop")
+# Записи — develop/docs/: путь в них назван на дату записи, с номером строки или еще не созданный.
+RECORDS = ("develop", "docs")
+# Документы этого репозитория — по предмету: о фреймворке в каталоге, о разработке в develop/docs/;
+# вид — тот же, что у DOC_STATUSES, нумерация одна на два каталога.
+DOC_DIRS = {
+    "adr": ("framework/docs/adr", "develop/docs/adr"),
+    "tasks": ("framework/docs/tasks", "develop/docs/tasks"),
+}
 # Каталог framework/ работает сам по себе: его можно распространить архивом, и в проекте он лежит
 # один — как docs/framework/. Поэтому ссылки из него ведут внутри каталога, а пути не написаны
 # от корня репозитория и не ведут за его пределы. В Markdown пути стоят в кавычках, в схемах — в подписях.
@@ -193,7 +202,8 @@ def check_framework_paths(root):
 def check_root_paths(root):
     defects = []
     for path in markdown_files(root):
-        if path.relative_to(root).parts[0] not in ROOT_PATH_FILES:
+        parts = path.relative_to(root).parts
+        if parts[0] not in ROOT_PATH_FILES or parts[:2] == RECORDS:
             continue
         for number, line in prose(read(path)):
             for ref in ROOT_PATH.findall(line):
@@ -283,25 +293,33 @@ def check_context_template(root):
 
 
 def check_docs(root, kind):
-    directory = root / "docs" / kind
-    if not directory.is_dir():
-        return []
-    defects, numbers = [], []
-    for path in sorted(directory.glob("*.md")):
-        name = DOC_NAME.match(path.name)
-        if not name:
-            defects.append(f"docs/{kind}/{path.name}: имя не по виду NNNN-название.md")
+    """Документы одного вида — в двух каталогах, с одной нумерацией: номер не повторяется между каталогами."""
+    defects, numbers, where = [], [], {}
+    for name in DOC_DIRS[kind]:
+        directory = root / name
+        if not directory.is_dir():
             continue
-        numbers.append(int(name.group(1)))
-        text = read(path)
-        status = STATUS.search(text)
-        if not status:
-            defects.append(f"docs/{kind}/{path.name}: нет строки «Статус»")
-        elif status.group(1) not in DOC_STATUSES[kind]:
-            where = f"docs/{kind}/{path.name}:{line_of(text, status.start())}"
-            defects.append(f"{where}: недопустимый статус «{status.group(1)}»")
-    if sorted(numbers) != list(range(1, len(numbers) + 1)):
-        defects.append(f"docs/{kind}: нумерация не непрерывна от 1: {', '.join(map(str, sorted(numbers)))}")
+        for path in sorted(directory.glob("*.md")):
+            match = DOC_NAME.match(path.name)
+            if not match:
+                defects.append(f"{show(root, path)}: имя не по виду NNNN-название.md")
+                continue
+            number = int(match.group(1))
+            numbers.append(number)
+            where.setdefault(number, []).append(show(root, path))
+            text = read(path)
+            status = STATUS.search(text)
+            if not status:
+                defects.append(f"{show(root, path)}: нет строки «Статус»")
+            elif status.group(1) not in DOC_STATUSES[kind]:
+                defects.append(f"{show(root, path)}:{line_of(text, status.start())}: недопустимый статус «{status.group(1)}»")
+    unique = sorted(set(numbers))
+    defects += [
+        f"{kind}: номер {number:04d} в двух каталогах: {', '.join(where[number])}"
+        for number in unique if len(where[number]) > 1
+    ]
+    if unique != list(range(1, len(unique) + 1)):
+        defects.append(f"{kind}: нумерация не непрерывна от 1: {', '.join(map(str, unique))}")
     return defects
 
 

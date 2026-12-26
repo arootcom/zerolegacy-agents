@@ -70,7 +70,8 @@ class RootPaths(unittest.TestCase):
             root = Path(directory)
             write(root, "develop/AGENTS.md",
                   "Шаблон `develop/templates/tasks/0000-template.md`; в проекте `docs/framework/AGENTS.md`.\n")
-            write(root, "docs/adr/0001-one.md", "В проекте `framework/чего-то-нет.md`.\n")
+            # запись: путь назван на дату записи и не сверяется
+            write(root, "develop/docs/adr/0001-one.md", "`develop/чего-то-нет.md` и `framework/бывшее.md`.\n")
             self.assertEqual(
                 check.check_root_paths(root),
                 ["develop/AGENTS.md:1: пути нет: develop/templates/tasks/0000-template.md"],
@@ -233,27 +234,39 @@ class RoleSet(unittest.TestCase):
 
 
 class Docs(unittest.TestCase):
-    """Имена, нумерация и статусы в docs/."""
+    """Имена, нумерация и статусы: вид в двух каталогах, номер один на оба."""
 
     def test_bad_status_is_reported_with_line(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            write(root, "docs/adr/0001-one.md", "# ADR-0001\n\n* **Статус:** Принято (Accepted)\n")
-            write(root, "docs/adr/0002-two.md", "# ADR-0002\n\n* **Статус:** Согласовано\n")
+            write(root, "framework/docs/adr/0001-one.md", "# ADR-0001\n\n* **Статус:** Принято (Accepted)\n")
+            write(root, "develop/docs/adr/0002-two.md", "# ADR-0002\n\n* **Статус:** Согласовано\n")
             self.assertEqual(
                 check.check_docs(root, "adr"),
-                ["docs/adr/0002-two.md:3: недопустимый статус «Согласовано»"],
+                ["develop/docs/adr/0002-two.md:3: недопустимый статус «Согласовано»"],
             )
 
     def test_bad_name_and_numbering_gap_are_reported(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            write(root, "docs/adr/0001-one.md", "* **Статус:** Принято\n")
-            write(root, "docs/adr/0003-three.md", "* **Статус:** Предложено\n")
-            write(root, "docs/adr/0004-Bad Name.md", "* **Статус:** Принято\n")
+            write(root, "framework/docs/adr/0001-one.md", "* **Статус:** Принято\n")
+            write(root, "develop/docs/adr/0003-three.md", "* **Статус:** Предложено\n")
+            write(root, "develop/docs/adr/0004-Bad Name.md", "* **Статус:** Принято\n")
             defects = check.check_docs(root, "adr")
-            self.assertIn("docs/adr/0004-Bad Name.md: имя не по виду NNNN-название.md", defects)
-            self.assertIn("docs/adr: нумерация не непрерывна от 1: 1, 3", defects)
+            self.assertIn("develop/docs/adr/0004-Bad Name.md: имя не по виду NNNN-название.md", defects)
+            self.assertIn("adr: нумерация не непрерывна от 1: 1, 3", defects)
+
+    def test_number_in_both_directories_is_reported(self):
+        for kind, status in (("adr", "Принято"), ("tasks", "Завершена")):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                write(root, f"framework/docs/{kind}/0001-one.md", f"* **Статус:** {status}\n")
+                write(root, f"develop/docs/{kind}/0001-one.md", f"* **Статус:** {status}\n")
+                self.assertEqual(
+                    check.check_docs(root, kind),
+                    [f"{kind}: номер 0001 в двух каталогах: framework/docs/{kind}/0001-one.md, "
+                     f"develop/docs/{kind}/0001-one.md"],
+                )
 
 
 class Templates(unittest.TestCase):

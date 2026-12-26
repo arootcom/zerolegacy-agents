@@ -8,12 +8,11 @@
 
 | Путь | Что там |
 |---|---|
-| `framework/` | Сам фреймворк: [AGENTS.md](framework/AGENTS.md) — роль Tech Lead и общие правила, `roles/` — инструкции ролей, `templates/` — шаблоны документации и проектных файлов, [init.sh](framework/init.sh) — подключение нового проекта, [architecture-1.svg](framework/architecture-1.svg) и [architecture-2.svg](framework/architecture-2.svg) — схема архитектуры двумя частями, [sandbox.md](framework/sandbox.md) — инструкция песочницы проекта, [sandbox.svg](framework/sandbox.svg) — схема к ней. Начать — с [framework/readme.md](framework/readme.md) |
-| `develop/` | Протокол разработки: [AGENTS.md](develop/AGENTS.md) — роль Tech Lead в этом репозитории; [CONTEXT.md](develop/CONTEXT.md) — контекст репозитория: карта фреймворка, команды, права ролей; [roles/checker](develop/roles/checker/AGENTS.md) — Проверяющий; `templates/` — шаблон файла задачи; `check.py` — команда-проверка |
+| `framework/` | Сам фреймворк: [AGENTS.md](framework/AGENTS.md) — роль Tech Lead и общие правила, `roles/` — инструкции ролей, `templates/` — шаблоны документации и проектных файлов, [init.sh](framework/init.sh) — подключение нового проекта, [architecture-1.svg](framework/architecture-1.svg) и [architecture-2.svg](framework/architecture-2.svg) — схема архитектуры двумя частями, [sandbox.md](framework/sandbox.md) — инструкция песочницы проекта, [sandbox.svg](framework/sandbox.svg) — схема к ней; [docs/](framework/docs) — записи о фреймворке: [решения](framework/docs/adr) и [задачи о нем](framework/docs/tasks). Начать — с [framework/readme.md](framework/readme.md) |
+| `develop/` | Протокол разработки: [AGENTS.md](develop/AGENTS.md) — роль Tech Lead в этом репозитории; [CONTEXT.md](develop/CONTEXT.md) — контекст репозитория: карта фреймворка, команды, права ролей; [roles/checker](develop/roles/checker/AGENTS.md) — Проверяющий; `templates/` — шаблон файла задачи; `check.py` — команда-проверка; `docs/` — [решения о разработке](develop/docs/adr), [задачи о разработке](develop/docs/tasks) и [схема песочницы разработки](develop/docs/sandbox.svg) |
 | `AGENTS.md` | [Входная точка ADE](AGENTS.md) для этого репозитория |
 | `sandbox.md` | [Песочница](sandbox.md): разработка фреймворка в контейнере — запуск, подключение ADE, границы безопасности |
 | `Dockerfile`, `zerolegacy-agents-dev.yaml`, `.dockerignore` | Образ песочницы и запуск контейнера `zerolegacy-agents-dev` через Docker Compose |
-| `docs/` | [Схема песочницы разработки](docs/sandbox.svg) — к разделу «Песочница»; [решения](docs/adr) — ADR; `docs/tasks/` — файлы задач |
 | `CHANGELOG.md` | [Журнал изменений](CHANGELOG.md): версии, что изменилось и что делать проектам |
 | `TODO.md` | [Кандидаты в задачи](TODO.md) — идеи и обратная связь, которые принесены, но задачей не стали |
 
@@ -30,16 +29,16 @@
 - **Проверка.** Каждое изменение сверяется со всем фреймворком командой `python3 develop/check.py` — ссылки, пути, независимость каталога `framework/`, файлы ролей, шаблоны, статусы. Независимый субагент, Проверяющий, обязателен после «Правила» и «Решения»; после «Правки» он нужен, если затронут больше одного файла.
 - **Завершение.** Задача заканчивается докладом на терминал: он начинается строкой «Задача завершена» и заканчивается готовыми командами — коммит с предложенным сообщением, push для оператора, релиз; дальше пользователь делает все сам. В проектах то же, без релиза.
 - **Версии.** Работа идет в ветке, которую для каждой задачи называет пользователь; выпущенные версии — в `develop` с тегами `vX.Y.Z`. Что изменилось и что делать проектам — в [CHANGELOG.md](CHANGELOG.md).
-- **Решения** — ADR в [docs/adr/](docs/adr): семь решений фреймворка — раздел «Архитектура» в [framework/readme.md](framework/readme.md), — остальные решения о фреймворке и решения о разработке. Силу имеют только со статусом «Принято».
+- **Решения** — ADR о фреймворке в [framework/docs/adr/](framework/docs/adr): семь решений фреймворка — раздел «Архитектура» в [framework/readme.md](framework/readme.md), — и остальные решения о нем; ADR о разработке — в [develop/docs/adr/](develop/docs/adr). Силу имеют только со статусом «Принято».
 
 Предложить правку из проекта и обновить фреймворк в проекте — в [framework/readme.md](framework/readme.md).
 
 ## Песочница
 
-![Песочница: разработка фреймворка в контейнере](docs/sandbox.svg)
+![Песочница: разработка фреймворка в контейнере](develop/docs/sandbox.svg)
 
 Разработка фреймворка идет в песочнице — контейнере Docker, где ADE исполняет команды агента. Репозиторий остается на компьютере и подключается к контейнеру томом: это единственные файлы компьютера, доступные агенту. Песочница обязательна: Tech Lead первой командой задачи проверяет, что он в ней, а иначе команды не исполняет.
 
-Образ собирается из `Dockerfile` в корне репозитория, контейнер запускается файлом `zerolegacy-agents-dev.yaml`. Как запустить песочницу и подключить ADE — в [sandbox.md](sandbox.md); там же, в разделе «Границы безопасности», — что песочница ограничивает, а что нет. Решение — [ADR-0013](docs/adr/0013-mandatory-development-sandbox.md); устройство песочницы принято в [ADR-0011](docs/adr/0011-development-sandbox.md), который он заменяет.
+Образ собирается из `Dockerfile` в корне репозитория, контейнер запускается файлом `zerolegacy-agents-dev.yaml`. Как запустить песочницу и подключить ADE — в [sandbox.md](sandbox.md); там же, в разделе «Границы безопасности», — что песочница ограничивает, а что нет. Решение — [ADR-0013](develop/docs/adr/0013-mandatory-development-sandbox.md); устройство песочницы принято в [ADR-0011](develop/docs/adr/0011-development-sandbox.md), который он заменяет.
 
-Для проектов песочница тоже обязательна: требования к контейнеру и обязательный раздел `CONTEXT.md` «Песочница» — в [framework/readme.md](framework/readme.md), раздел «Песочница проекта»; как ее завести и подключить ADE — в [framework/sandbox.md](framework/sandbox.md); решение — [ADR-0012](docs/adr/0012-project-sandbox.md). Push и там делает оператор — человек: Tech Lead выдает ему команды и на этом заканчивает.
+Для проектов песочница тоже обязательна: требования к контейнеру и обязательный раздел `CONTEXT.md` «Песочница» — в [framework/readme.md](framework/readme.md), раздел «Песочница проекта»; как ее завести и подключить ADE — в [framework/sandbox.md](framework/sandbox.md); решение — [ADR-0012](framework/docs/adr/0012-project-sandbox.md). Push и там делает оператор — человек: Tech Lead выдает ему команды и на этом заканчивает.
